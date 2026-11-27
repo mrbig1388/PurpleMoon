@@ -7,8 +7,8 @@ import { ConfigConflictError, UserExistsError } from './config-errors';
 import { hashPassword, verifyPassword, verifyPasswordDummy } from './password';
 import { Favorite, IStorage, Memo, PlayRecord, SkipConfig } from './types';
 
-// 🛡️ 逻辑修复 (LOG-07)：前后端统一搜索历史最大条数为 20 条
-const SEARCH_HISTORY_LIMIT = 20;
+// 🛡️ 逻辑修复 (LOG-07)：前后端统一搜索历史最大条数为 40 条
+const SEARCH_HISTORY_LIMIT = 40;
 
 // 🛡️ 安全加固 (SEC-07 / SEC-NEW-06)：转义 Redis Glob 通配符，防止跨租户键名遍历注入
 function escapeRedisPattern(str: string): string {
@@ -16,7 +16,7 @@ function escapeRedisPattern(str: string): string {
 }
 
 // Memo留言板全站最大条数限制
-const MEMO_LIMIT = 60;
+const MEMO_LIMIT = 256;
 
 /**
  * 防御性 JSON 解析，防止脏数据导致进程崩溃
@@ -381,8 +381,8 @@ export class RedisStorage implements IStorage {
     if (!trimmed || trimmed.length === 0) {
       throw new Error('留言内容不能为空');
     }
-    if (trimmed.length > 500) {
-      throw new Error('留言内容不能超过 500 个字符');
+    if (trimmed.length > 256000) {
+      throw new Error('留言内容不能超过 256000 个字符');
     }
 
     const isAllowed = await this.checkRateLimit(`memo:rate:${userName}`, 2, 600000);
